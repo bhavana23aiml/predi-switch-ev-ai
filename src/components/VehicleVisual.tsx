@@ -1,4 +1,10 @@
+import { useVehicle } from './VehicleProvider';
 export default function VehicleVisual() {
+  const { data, hardwareConnected } = useVehicle();
+  const main = data?.active_battery === 'MAIN';
+  const reserve = data?.active_battery === 'RESERVE';
+  const ready = hardwareConnected === true && main && data.time_to_reserve_minutes < 5;
+  const reserveColor = reserve ? '#22d3ee' : ready ? '#fbbf24' : '#78899c';
   return <svg viewBox="0 0 760 310" role="img" aria-label="Electric vehicle technical silhouette with illuminated dual battery pack" className="h-full w-full">
     <defs><linearGradient id="body" x1="0" y1="0" x2=".7" y2="1"><stop stopColor="#859aa9"/><stop offset=".45" stopColor="#354b60"/><stop offset="1" stopColor="#152331"/></linearGradient><linearGradient id="glass"><stop stopColor="#0b1c2b"/><stop offset="1" stopColor="#2c4a5c"/></linearGradient></defs>
     <g fill="none" stroke="#183245" strokeWidth=".7"><ellipse cx="380" cy="238" rx="303" ry="46"/><ellipse cx="380" cy="238" rx="250" ry="32"/><path d="M40 258H710M90 280L255 188M665 280L495 188"/></g>
@@ -14,8 +20,11 @@ export default function VehicleVisual() {
       <path d="M127 207L180 214M296 237L504 216" stroke="#54dcf2" strokeWidth="2"/>
       <path d="M378 156l15-1M470 151l15-1" stroke="#9cb0bc" strokeWidth="2"/>
     </g>
-    <g transform="translate(300 174) skewY(-5)" stroke="#46d9e8"><rect width="171" height="32" rx="4" fill="#123e4e" fillOpacity=".9"/>{Array.from({length:12},(_,i)=><rect key={i} x={6+i*13.2} y="5" width="9" height="22" rx="1.5" fill="#22d3ee" fillOpacity={i<9?'.65':'.12'} stroke="none"/>)}</g>
-    <g fill="none" stroke="#22d3ee" strokeWidth="1" opacity=".75"><path d="M380 170V55H475"/><circle cx="380" cy="170" r="3" fill="#22d3ee"/><path d="M335 207L308 266H208"/><circle cx="335" cy="207" r="3" fill="#22d3ee"/></g>
-    <text x="482" y="58" fill="#90bac7" fontSize="10" fontFamily="sans-serif" letterSpacing="1.5">DUAL-BATTERY PLATFORM</text><text x="115" y="270" fill="#50d9e9" fontSize="10" fontFamily="sans-serif" letterSpacing="1.5">ENERGY CORE</text>
+    <g transform="translate(295 174) skewY(-5)" stroke={main ? '#46d9e8' : '#66788b'} style={{filter:main?'drop-shadow(0 0 5px #22d3ee55)':'none'}}><rect width="112" height="32" rx="4" fill={main?'#123e4e':'#20303e'}/>{Array.from({length:7},(_,i)=><rect key={i} x={6+i*14} y="5" width="9" height="22" rx="1.5" fill={main?'#22d3ee':'#617285'} fillOpacity=".65" stroke="none"/>)}</g>
+    <g transform="translate(418 168) skewY(-5)" stroke={reserveColor} style={{filter:reserve?'drop-shadow(0 0 5px #22d3ee55)':ready?'drop-shadow(0 0 3px #fbbf2440)':'none'}}><rect width="66" height="27" rx="4" fill="#1c2c39"/>{Array.from({length:4},(_,i)=><rect key={i} x={6+i*14} y="5" width="9" height="17" rx="1.5" fill={reserveColor} fillOpacity={reserve?'.65':'.25'} stroke="none"/>)}</g>
+    <g fill="none" stroke={reserveColor} strokeWidth="1" opacity=".75"><path d="M450 166V55H485"/><circle cx="450" cy="166" r="3" fill={reserveColor}/></g>
+    <g fill="none" stroke={main?'#22d3ee':'#78899c'} strokeWidth="1" opacity=".75"><path d="M335 207L308 266H208"/><circle cx="335" cy="207" r="3"/></g>
+    <text x="492" y="51" fill={reserveColor} fontSize="11" fontFamily="sans-serif" letterSpacing="1.2">RESERVE BATTERY</text><text data-testid="reserve-module-state" x="492" y="68" fill={reserveColor} fontSize="10" fontFamily="sans-serif">{reserve?'ACTIVE':ready?'READY / STANDBY':'STANDBY'}</text>
+    <text x="85" y="270" fill={main?'#50d9e9':'#78899c'} fontSize="11" fontFamily="sans-serif" letterSpacing="1.2">MAIN BATTERY</text>
   </svg>;
 }
