@@ -1,0 +1,34 @@
+import { test, expect } from '@playwright/test';
+
+test('Mock cockpit scenarios, cached offline state, and all five pages', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('voltage-value')).not.toHaveText('—');
+  await expect(page.getByText('SYSTEM ONLINE', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Refresh AI', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Refresh AI', exact: true })).toBeEnabled();
+  await page.getByLabel('Scenario').selectOption('approaching');
+  await expect(page.getByText('SWITCH APPROACHING', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not Applicable', { exact: true })).toBeVisible();
+  const cachedVoltage = await page.getByTestId('voltage-value').textContent();
+  await page.getByLabel('Scenario').selectOption('offline');
+  await expect(page.getByText('SYSTEM OFFLINE', { exact: true })).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('LAST KNOWN / CACHED DATA');
+  await expect(page.getByRole('button', { name: 'Refresh AI', exact: true })).toBeDisabled();
+  await expect(page.getByTestId('voltage-value')).toHaveText(cachedVoltage!);
+  await expect(page.getByText('Unavailable', { exact: true })).toHaveCount(3);
+  await page.getByLabel('Scenario').selectOption('stable');
+  await expect(page.getByText('STABLE', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'AI Prediction Center', exact: true }).filter({ visible: true }).click();
+  await expect(page.getByRole('heading', { name: 'AI Prediction Center', exact: true })).toBeVisible();
+  await expect(page.getByText('voltage_slope_per_min', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Battery Analytics', exact: true }).filter({ visible: true }).click();
+  await expect(page.getByRole('heading', { name: 'Voltage vs Time' })).toBeVisible();
+  await page.getByRole('link', { name: 'Model Performance', exact: true }).filter({ visible: true }).click();
+  await expect(page.getByText('1.6204 min', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'System Architecture', exact: true }).filter({ visible: true }).click();
+  await expect(page.getByRole('heading', { name: 'Control stays at the edge.' })).toBeVisible();
+});
