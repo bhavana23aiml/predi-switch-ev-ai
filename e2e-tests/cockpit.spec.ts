@@ -1,5 +1,9 @@
 import { test, expect, Page } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('prediswitch-startup-seen', '1'));
+});
+
 const navigate = async (page: Page, name: string) => {
   await page.getByRole('link', { name, exact: true }).filter({ visible: true }).click();
   await expect(page.getByTestId('system-status')).toHaveText('DEMO SYSTEM ACTIVE');
@@ -25,12 +29,15 @@ test('Mock cockpit scenarios, cached offline state, and all five pages', async (
   await expect(page.getByTestId('reserve-flow')).toHaveAttribute('data-active', 'false');
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await page.getByRole('button', { name: 'Refresh AI', exact: true }).click();
+  await expect(page.getByTestId('refresh-ai')).toHaveText('ANALYZING VEHICLE STATE...');
+  await expect(page.getByTestId('refresh-ai')).toHaveText('AI STATE UPDATED');
   await expect(page.getByRole('button', { name: 'Refresh AI', exact: true })).toBeEnabled();
   await page.getByLabel('Scenario').selectOption('approaching');
   await expect(page.getByText('SWITCH APPROACHING', { exact: true })).toBeVisible();
   await expect(page.getByTestId('prediction-forecast')).toHaveText('NOT APPLICABLE');
   await expect(page.getByTestId('reserve-module-state')).toHaveText('READY / STANDBY');
   await expect(page.getByText('EXPERIMENTAL', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('voltage-value')).toHaveText('11.97');
   const cachedVoltage = await page.getByTestId('voltage-value').textContent();
   await page.getByLabel('Scenario').selectOption('offline');
   await expect(page.getByText('DEMO SYSTEM ACTIVE', { exact: true })).toBeVisible();
@@ -51,10 +58,19 @@ test('Mock cockpit scenarios, cached offline state, and all five pages', async (
   await navigate(page, 'Battery Analytics');
   await expect(page.getByTestId('operational-content')).toHaveAttribute('data-offline', 'true');
   await navigate(page, 'Model Performance');
-  await expect(page.getByText('1.6204 min', { exact: true })).toBeVisible();
+  await expect(page.getByText('1.6209 min', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Random Forest', exact: true })).toContainText('1.9652 min');
+  await expect(page.getByRole('region', { name: 'Random Forest', exact: true })).toContainText('0.2500');
+  await expect(page.getByRole('region', { name: 'Isolation Forest', exact: true })).toContainText('Contiguous MAIN segments25');
+  await expect(page.getByRole('region', { name: 'Voltage forecast baseline comparison' })).toContainText('0.11194 V');
+  await expect(page.getByRole('region', { name: 'Voltage forecast baseline comparison' })).toContainText('0.06220 V');
   await expect(page.getByTestId('operational-content')).toHaveCount(0);
   await navigate(page, 'System Architecture');
   await expect(page.getByRole('heading', { name: 'Control stays at the edge.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Python AI Backend', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'React Dashboard', exact: true })).toBeVisible();
+  await expect(page.getByText('MAIN → RESERVE ≤ 11.80 V', { exact: true })).toBeVisible();
+  await expect(page.getByText('RESERVE → MAIN ≥ 12.00 V', { exact: true })).toBeVisible();
   await expect(page.getByTestId('operational-content')).toHaveCount(0);
   await navigate(page, 'Cockpit Overview');
   await expect(page.getByTestId('voltage-value')).toHaveText(cachedVoltage!);
@@ -68,10 +84,14 @@ test('Mock cockpit scenarios, cached offline state, and all five pages', async (
   await expect(page.getByText('STABLE', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
   await navigate(page, 'AI Prediction Center');
-  await expect(page.getByText('voltage_slope_per_min', { exact: true })).toBeVisible();
+  const features = page.getByRole('region', { name: 'Runtime Model Input Features' });
+  await expect(features.getByRole('listitem')).toHaveText(['voltage','current','temperature','solar_on','power_watts','voltage_slope_per_min','discharge_rate','current_avg_3','voltage_avg_3','temperature_avg_3']);
+  await expect(features).not.toContainText('voltage_change');
   await navigate(page, 'Battery Analytics');
   await expect(page.getByRole('heading', { name: 'Voltage vs Time' })).toBeVisible();
   await expect(page.getByText('DEMO SESSION · LAST 120 SAMPLES', { exact: true })).toBeVisible();
+  await expect(page.getByText('11.80 V · Reserve-transfer threshold', { exact: true })).toBeVisible();
+  await expect(page.getByText('12.00 V · MAIN recovery threshold', { exact: true })).toBeVisible();
   expect(backendRequests).toEqual([]);
 });
 
@@ -103,7 +123,7 @@ test('Mobile cockpit can navigate and reconnect while operational content is dis
   await expect(page.getByTestId('operational-content')).toHaveAttribute('inert', '');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await navigate(page, 'Model Performance');
-  await expect(page.getByText('1.6204 min', { exact: true })).toBeVisible();
+  await expect(page.getByText('1.6209 min', { exact: true })).toBeVisible();
   await navigate(page, 'Cockpit Overview');
   await page.getByLabel('Scenario').selectOption('stable');
   await expect(page.getByText('DEMO SYSTEM ACTIVE', { exact: true })).toBeVisible();

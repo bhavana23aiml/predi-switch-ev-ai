@@ -18,7 +18,7 @@ export default function SystemStatus() {
   const status = useSystemStatus();
   const color = mode === 'demo' ? 'border-cyan-300/25 bg-cyan-300/5 text-cyan-300' : hardwareConnected ? 'status-green' : 'status-red';
   return <div className="text-right">
-    <span className={`status-pill ${color}`} data-testid="system-status"><span className={`h-1.5 w-1.5 rounded-full bg-current ${mode === 'live' && hardwareConnected ? 'telemetry-pulse' : ''}`} />{status.label}</span>
+    <span className={`status-pill ${color}`} data-testid="system-status"><span className={`h-1.5 w-1.5 rounded-full bg-current ${mode === 'live' ? 'telemetry-pulse' : ''}`} />{status.label}</span>
     <p className="mt-2 text-[10px] text-slate-500">{status.detail}</p>
   </div>;
 }

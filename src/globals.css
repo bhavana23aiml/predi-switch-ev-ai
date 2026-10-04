@@ -50,3 +50,45 @@
 @keyframes telemetry-pulse {0%,100% {opacity:1;} 50% {opacity:.45;}}
 @keyframes energy-flow {to {stroke-dashoffset:-26;}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+
+/* Instrument startup and restrained HMI motion. */
+.startup-screen {position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#0c141f;color:#67e8f9;opacity:1;transition:opacity 300ms ease;}
+.startup-leaving {opacity:0;}
+.startup-unavailable {color:#fca5a5;}
+.startup-logo {animation:boot-logo 450ms ease-out both;filter:drop-shadow(0 0 12px #22d3ee22);}
+.startup-title {animation:soft-enter 450ms 150ms ease-out both;}
+.startup-energy-line {transform-origin:left;animation:energy-scan 650ms 250ms ease-in-out both;box-shadow:0 0 9px #22d3ee44;}
+.startup-message {animation:soft-enter 350ms 400ms ease-out both;}
+.startup-check {animation:soft-enter 300ms ease-out both;}
+.startup-ready {animation:soft-enter 300ms 1400ms ease-out both;}
+.startup-content[data-startup-phase="booting"],.startup-content[data-startup-phase="leaving"] {visibility:hidden;}
+.startup-content[data-startup-phase="reveal"] .sidebar {animation:sidebar-enter 450ms ease-out both;}
+.startup-content[data-startup-phase="reveal"] header {animation:header-enter 450ms 60ms ease-out both;}
+.startup-content[data-startup-phase="reveal"] main {animation:soft-enter 450ms 100ms ease-out both;}
+.page-transition {animation:soft-enter 220ms ease-out both;}
+.cockpit-first-entry .kpi {animation:soft-enter 350ms var(--card-delay,0ms) ease-out both;}
+.cockpit-first-entry .vehicle-entry {animation:soft-enter 400ms 230ms ease-out both;}
+.startup-content[data-startup-phase="booting"] .kpi,.startup-content[data-startup-phase="booting"] .vehicle-entry,.startup-content[data-startup-phase="leaving"] .kpi,.startup-content[data-startup-phase="leaving"] .vehicle-entry {animation:none;}
+.value-outgoing {position:absolute;inset:0 auto auto 0;white-space:nowrap;pointer-events:none;animation:value-out 320ms ease-out both;}
+.value-incoming {display:inline-block;animation:value-in 320ms ease-out both;}
+.packet-pulse {animation:packet-arrived 650ms ease-out;}
+.analysis-pulse {animation:telemetry-pulse 1.2s ease-in-out infinite;}
+.battery-module {transition:filter 500ms,fill 500ms,stroke 500ms;}
+.battery-breathing {animation:battery-breathe 3s ease-in-out infinite;}
+.vehicle-illustration {transition:filter 300ms;}
+.chart-initial-draw .recharts-line {animation:chart-reveal 650ms ease-out both;}
+.panel {transition:translate 200ms ease,box-shadow 200ms ease,border-color 200ms ease;}
+.nav-item {transition:background-color 220ms,color 220ms,box-shadow 220ms,border-color 220ms;}
+button {transition:box-shadow 200ms ease,background-color 200ms ease;}
+@media(hover:hover) { .panel:hover {translate:0 -1px;border-color:#345164;} button:not(:disabled):hover {box-shadow:0 0 12px #22d3ee18;} .vehicle-illustration:hover {filter:brightness(1.06);} }
+@keyframes boot-logo {from {opacity:0;transform:scale(.96);} to {opacity:1;transform:scale(1);}}
+@keyframes energy-scan {from {transform:scaleX(0);opacity:0;} to {transform:scaleX(1);opacity:1;}}
+@keyframes soft-enter {from {opacity:0;transform:translateY(6px);} to {opacity:1;transform:translateY(0);}}
+@keyframes sidebar-enter {from {opacity:0;transform:translateX(-5px);} to {opacity:1;transform:translateX(0);}}
+@keyframes header-enter {from {opacity:0;transform:translateY(-4px);} to {opacity:1;transform:translateY(0);}}
+@keyframes value-in {from {opacity:0;transform:translateY(3px);} to {opacity:1;transform:translateY(0);}}
+@keyframes value-out {from {opacity:1;transform:translateY(0);} to {opacity:0;transform:translateY(-3px);}}
+@keyframes packet-arrived {0%,100% {opacity:1;box-shadow:0 0 0 transparent;} 35% {opacity:.6;box-shadow:0 0 6px currentColor;}}
+@keyframes battery-breathe {0%,100% {opacity:.85;} 50% {opacity:1;}}
+@keyframes chart-reveal {from {clip-path:inset(0 100% 0 0);} to {clip-path:inset(0 0 0 0);}}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;} .panel:hover {translate:none;} .value-outgoing {display:none;} }

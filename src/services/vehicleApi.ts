@@ -134,8 +134,10 @@ export async function getVehicleSnapshot(scenario: Scenario, options: { sample?:
 }
 
 export const modelPerformance = {
-  runtime: [['Macro Session MAE', '1.6204 min'], ['Macro Session RMSE', '1.9648 min'], ['Overall OOF MAE', '2.4129 min'], ['Overall OOF RMSE', '3.5914 min'], ['Overall OOF R²', '0.2501'], ['Training samples', '271'], ['Sessions', '8'], ['Selected features', '10']],
-  voltage: [['Macro Session MAE', '0.09658 V'], ['Macro Session RMSE', '0.10563 V'], ['Overall OOF MAE', '0.09322 V'], ['Overall OOF RMSE', '0.10341 V'], ['Overall OOF R²', '-0.69221'], ['Forecast horizon', '5 min'], ['Samples', '95'], ['Sessions', '5']],
-  anomaly: [['Training rows', '252'], ['Independent sessions', '8'], ['Normal predictions', '232'], ['Anomaly candidates', '20'], ['Candidate rate', '7.94%']],
+  runtime: [['Macro Session MAE', '1.6209 min'], ['Macro Session RMSE', '1.9652 min'], ['OOF MAE', '2.4129 min'], ['OOF RMSE', '3.5914 min'], ['OOF R²', '0.2500'], ['Usable samples', '271'], ['Sessions', '8'], ['Selected features', '10']],
+  voltage: [['ML Macro Session MAE', '0.09658 V'], ['ML OOF MAE', '0.09322 V'], ['ML OOF RMSE', '0.10341 V'], ['ML OOF R²', '-0.69221'], ['Forecast horizon', '5 min'], ['Samples', '95'], ['Sessions', '5']],
+  persistence: [['Persistence Macro Session MAE', '0.11194 V'], ['Persistence OOF MAE', '0.06220 V']],
+  anomaly: [['Training rows', '252'], ['Independent sessions', '8'], ['Contiguous MAIN segments', '25'], ['Normal predictions', '232'], ['Anomaly candidates', '20'], ['Candidate rate', '7.94%']],
 };
+export const runtimeFeatures = ['voltage', 'current', 'temperature', 'solar_on', 'power_watts', 'voltage_slope_per_min', 'discharge_rate', 'current_avg_3', 'voltage_avg_3', 'temperature_avg_3'] as const;
 export const featureImportance: [string, number][] = [['voltage_avg_3',64.47],['temperature_avg_3',25.22],['current_avg_3',2.63],['voltage',2.62],['temperature',1.43],['voltage_slope_per_min',1.16],['discharge_rate',1.03],['power_watts',0.71],['current',0.66],['solar_on',0.08]];
