@@ -1,9 +1,9 @@
 import { BrainCircuit, Clock3, ShieldCheck, TrendingDown } from 'lucide-react';
 import { useVehicle } from './VehicleProvider';
 export default function PredictionCards({ detailed = false }: { detailed?: boolean }) {
-  const { data: d, hardwareConnected } = useVehicle();
-  const offline = hardwareConnected === false;
-  const unavailable = hardwareConnected !== true || !d;
+  const { data: d, telemetryAvailable, mode } = useVehicle();
+  const offline = telemetryAvailable === false;
+  const unavailable = telemetryAvailable !== true || !d;
   const empty = offline ? 'OFFLINE' : 'Unavailable';
   const gated = !!d && (d.time_to_reserve_minutes < 5 || d.future_voltage_prediction === null);
   const cards = [
@@ -16,9 +16,9 @@ export default function PredictionCards({ detailed = false }: { detailed?: boole
     <div className="flex items-center gap-2 text-xs font-medium"><c.icon size={16} className="accent-text"/>{detailed?c.full:c.title}</div>
     <div className="mb-3 mt-4 flex items-baseline gap-2"><strong data-testid={`prediction-${c.id}`} className={`${c.value.length>10?'text-2xl':c.id==='runtime'&&!unavailable?'text-[42px] instrument-number':'text-[30px]'} font-semibold tracking-tight accent-text`}><span key={c.value} className="numeric-update">{c.value}</span></strong><span className="text-sm text-slate-400">{c.unit}</span></div>
     <span className="inline-flex rounded px-2 py-1 text-[8px] font-semibold tracking-[.08em] accent-badge">{c.status}</span>
-    {offline?<p className="mt-3 text-xs text-red-200">Reconnect ESP32 to run live AI</p>:<p className="mt-3 min-h-8 text-[11px] leading-relaxed text-slate-400">{c.text}</p>}
+    {offline?<p className="mt-3 text-xs text-red-200">{mode === 'demo' ? 'Select an active scenario to resume mock AI' : 'Reconnect ESP32 to run live AI'}</p>:<p className="mt-3 min-h-8 text-[11px] leading-relaxed text-slate-400">{c.text}</p>}
     {!unavailable&&c.id==='forecast'&&gated&&<p className="mt-2 text-[10px] text-amber-200/90">Reserve transfer predicted before forecast horizon.</p>}
     {detailed&&<div className="mt-5 border-t border-white/5 pt-4"><span className="text-xs accent-text">{c.interpretation}</span><p className="mt-3 text-xs leading-6 text-slate-400">{c.detail}</p></div>}
-    <div className="mt-4 flex items-center gap-1.5 border-t border-white/5 pt-3 text-[10px] text-slate-400"><BrainCircuit size={12}/>{c.model}<span className="ml-auto text-[8px] text-slate-400">MOCK OUTPUT</span></div>
+    <div className="mt-4 flex items-center gap-1.5 border-t border-white/5 pt-3 text-[10px] text-slate-400"><BrainCircuit size={12}/>{c.model}<span className="ml-auto text-[8px] text-slate-400">{mode === 'demo' ? 'MOCK OUTPUT' : 'BACKEND OUTPUT'}</span></div>
   </article>)}</div>;
 }

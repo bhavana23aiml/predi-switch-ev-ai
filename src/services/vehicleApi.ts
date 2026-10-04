@@ -1,3 +1,4 @@
+export type AppMode = 'demo' | 'live';
 export type Scenario = 'stable' | 'approaching' | 'offline';
 export interface Telemetry {
   voltage: number; current: number; battery_percentage: number; temperature: number;
@@ -10,23 +11,46 @@ export interface Snapshot extends Telemetry {
   anomaly_condition: 'NORMAL' | 'ANOMALY CANDIDATE'; anomaly_score: number; anomaly_model_name: string;
   voltage_change: number; current_change: number; temperature_change: number; voltage_slope_per_min: number;
 }
-export interface VehicleResponse {
+export interface VehicleStatus {
+  mode: AppMode;
   hardware_connected: boolean;
+  // Demo availability is not a hardware connection and is never sent to Blynk.
+  simulation_connected?: boolean;
+}
+export interface VehicleResponse extends VehicleStatus {
   telemetry: Snapshot | null;
 }
+export interface RequestOptions {
+  scenario: Scenario;
+  sample?: boolean;
+  signal?: AbortSignal;
+}
+export type PredictionOutput = Pick<Snapshot,
+  'time_to_reserve_minutes' | 'time_to_reserve_model_name' |
+  'future_voltage_prediction' | 'future_voltage_status' | 'future_voltage_model_name' |
+  'anomaly_condition' | 'anomaly_score' | 'anomaly_model_name'>;
+export type TelemetrySample = Omit<Snapshot, keyof PredictionOutput>;
+// Frontend domain interface, not an assumed FastAPI JSON response schema.
+export interface VehicleApi {
+  mode: AppMode;
+  getStatus(options: RequestOptions): Promise<VehicleStatus>;
+  getTelemetry(options: RequestOptions): Promise<TelemetrySample | null>;
+  getPredictions(options: RequestOptions): Promise<PredictionOutput | null>;
+  refreshPredictions(options: RequestOptions): Promise<PredictionOutput | null>;
+  getHistory(options: RequestOptions): Promise<Snapshot[]>;
+}
+
 let activeBattery: Telemetry['active_battery'] = 'MAIN';
+let history: Snapshot[] = [];
 let tick = 0;
 let last: Snapshot | null = null;
 let previousScenario: Scenario = 'stable';
 let approachTick = 0;
 const round = (n: number, places = 3) => Number(n.toFixed(places));
-// Mock-only boundary: replace these functions with REST requests when the backend is ready.
-export async function getVehicleSnapshot(scenario: Scenario, options: { sample?: boolean; signal?: AbortSignal } = {}): Promise<VehicleResponse> {
+async function updateMockTelemetry(scenario: Scenario, options: { sample?: boolean; signal?: AbortSignal } = {}): Promise<Snapshot | null> {
   await new Promise(resolve => setTimeout(resolve, 320));
   if (options.signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
-  const hardware_connected = scenario !== 'offline';
-  // Stored Blynk values can exist while hardware is disconnected.
-  if (!hardware_connected || options.sample === false) return { hardware_connected, telemetry: last };
+  if (scenario === 'offline' || options.sample === false) return last;
   if (scenario !== previousScenario) approachTick = 0;
   previousScenario = scenario;
   tick++;
@@ -50,8 +74,65 @@ export async function getVehicleSnapshot(scenario: Scenario, options: { sample?:
     temperature_change: last ? round(temperature - last.temperature) : 0, voltage_slope_per_min: round(voltage_change / dt),
   };
   last = next;
-  return { hardware_connected, telemetry: next };
+  history = [...history, next].slice(-120);
+  return next;
 }
+function predictionsFrom(snapshot: Snapshot): PredictionOutput {
+  const { time_to_reserve_minutes, time_to_reserve_model_name, future_voltage_prediction,
+    future_voltage_status, future_voltage_model_name, anomaly_condition, anomaly_score, anomaly_model_name } = snapshot;
+  return { time_to_reserve_minutes, time_to_reserve_model_name, future_voltage_prediction,
+    future_voltage_status, future_voltage_model_name, anomaly_condition, anomaly_score, anomaly_model_name };
+}
+function checkSignal(options: RequestOptions) {
+  if (options.signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
+}
+
+// These operations remain local. Future REST mapping is documented below; no URLs are called.
+export const vehicleApi: VehicleApi = {
+  mode: 'demo',
+  // Future GET /api/status
+  async getStatus(options) {
+    checkSignal(options);
+    return { mode: 'demo', hardware_connected: false, simulation_connected: options.scenario !== 'offline' };
+  },
+  // Future GET /api/telemetry
+  async getTelemetry(options) {
+    const snapshot = await updateMockTelemetry(options.scenario, options);
+    if (!snapshot) return null;
+    const { voltage, current, battery_percentage, temperature, solar_on, charging_on,
+      active_battery, power_watts, timestamp, voltage_change, current_change,
+      temperature_change, voltage_slope_per_min } = snapshot;
+    return { voltage, current, battery_percentage, temperature, solar_on, charging_on,
+      active_battery, power_watts, timestamp, voltage_change, current_change,
+      temperature_change, voltage_slope_per_min };
+  },
+  // Future GET /api/predictions
+  async getPredictions(options) {
+    checkSignal(options);
+    return options.scenario === 'offline' || !last ? null : predictionsFrom(last);
+  },
+  // Future POST /api/predictions/refresh
+  async refreshPredictions(options) {
+    const snapshot = await updateMockTelemetry(options.scenario, { ...options, sample: true });
+    return options.scenario === 'offline' || !snapshot ? null : predictionsFrom(snapshot);
+  },
+  // Future GET /api/history
+  async getHistory(options) {
+    checkSignal(options);
+    return history.map(sample => ({ ...sample }));
+  },
+};
+
+// UI-facing composition stays stable when a real adapter replaces the mock operations above.
+export async function getVehicleSnapshot(scenario: Scenario, options: { sample?: boolean; signal?: AbortSignal; refresh?: boolean } = {}): Promise<VehicleResponse> {
+  const request = { ...options, scenario };
+  const status = await vehicleApi.getStatus(request);
+  if (options.refresh) await vehicleApi.refreshPredictions(request);
+  const telemetry = await vehicleApi.getTelemetry({ ...request, sample: options.refresh ? false : options.sample });
+  const predictions = await vehicleApi.getPredictions(request);
+  return { ...status, telemetry: telemetry && predictions ? { ...telemetry, ...predictions } : null };
+}
+
 export const modelPerformance = {
   runtime: [['Macro Session MAE', '1.6204 min'], ['Macro Session RMSE', '1.9648 min'], ['Overall OOF MAE', '2.4129 min'], ['Overall OOF RMSE', '3.5914 min'], ['Overall OOF R²', '0.2501'], ['Training samples', '271'], ['Sessions', '8'], ['Selected features', '10']],
   voltage: [['Macro Session MAE', '0.09658 V'], ['Macro Session RMSE', '0.10563 V'], ['Overall OOF MAE', '0.09322 V'], ['Overall OOF RMSE', '0.10341 V'], ['Overall OOF R²', '-0.69221'], ['Forecast horizon', '5 min'], ['Samples', '95'], ['Sessions', '5']],

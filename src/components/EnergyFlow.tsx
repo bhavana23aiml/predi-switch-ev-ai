@@ -1,12 +1,12 @@
 import { BrainCircuit } from 'lucide-react';
 import { useVehicle } from './VehicleProvider';
 export default function EnergyFlow() {
-  const { data, hardwareConnected, paused } = useVehicle();
+  const { data, telemetryAvailable, paused } = useVehicle();
   const main = data?.active_battery === 'MAIN';
   const reserve = data?.active_battery === 'RESERVE';
-  const animate = hardwareConnected === true && !paused;
+  const animate = telemetryAvailable === true && !paused;
   return <section className="panel !px-5 !py-4">
-    <div className="section-heading"><h2>Current energy flow</h2><span>{hardwareConnected === false ? 'LAST KNOWN FLOW' : 'MOCK POWER DISTRIBUTION'}</span></div>
+    <div className="section-heading"><h2>Current energy flow</h2><span>{telemetryAvailable === false ? 'LAST KNOWN FLOW' : 'MOCK POWER DISTRIBUTION'}</span></div>
     <div className="grid items-center gap-4 lg:grid-cols-[1fr_190px]">
       <svg viewBox="0 0 700 260" role="img" aria-label={`Parallel main and reserve batteries feed the vehicle load through ESP32 relay selection. ${data?.active_battery ?? 'No'} battery active.`} className="w-full">
         <defs><marker id="flow-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="context-stroke"/></marker></defs>
