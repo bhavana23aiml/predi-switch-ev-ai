@@ -32,13 +32,25 @@ export default function CockpitStartup({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [phase, reduced]);
   const active = !reduced && (phase === 'booting' || phase === 'leaving');
+  const contentRef = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (wasActive.current && !active) {
+      contentRef.current?.querySelector<HTMLElement>('#cockpit-heading')?.focus({ preventScroll: true });
+    }
+    wasActive.current = active;
+  }, [active]);
   const demo = mode === 'demo';
   const unavailable = !demo && !hardwareConnected;
   const statuses = demo ? ['Vehicle telemetry simulation', 'AI prediction stack', 'Dual-battery energy model'] : ['ESP32 Connected', 'Blynk Telemetry Connected', 'AI Prediction Engine Ready'];
   return <EntranceContext.Provider value={{ cockpitSeen }}>
-    <div className="startup-content" data-startup-phase={reduced ? 'ready' : phase} inert={active}>{children}</div>
-    {active && <div role="dialog" aria-modal="true" aria-labelledby="startup-title" data-testid="startup-screen" className={`startup-screen ${phase === 'leaving' ? 'startup-leaving' : ''} ${unavailable ? 'startup-unavailable' : ''}`}>
-      <Button autoFocus variant="ghost" className="absolute right-6 top-6 h-8 rounded-lg border border-white/10 px-4 text-[10px] tracking-widest text-slate-400 hover:bg-white/5 hover:text-white" onClick={() => setPhase('reveal')}>SKIP</Button>
+    <div ref={contentRef} className="startup-content" data-startup-phase={reduced ? 'ready' : phase} inert={active}>{children}</div>
+    {active && <div role="dialog" aria-modal="true" aria-labelledby="startup-title" data-testid="startup-screen" onKeyDown={event => {
+      if (event.key === 'Tab') { event.preventDefault(); skipRef.current?.focus(); }
+      if (event.key === 'Escape') { event.preventDefault(); setPhase('reveal'); }
+    }} className={`startup-screen ${phase === 'leaving' ? 'startup-leaving' : ''} ${unavailable ? 'startup-unavailable' : ''}`}>
+      <Button ref={skipRef} autoFocus variant="ghost" className="absolute right-6 top-6 h-8 rounded-lg border border-white/10 px-4 text-[10px] tracking-widest text-slate-400 hover:bg-white/5 hover:text-white" onClick={() => setPhase('reveal')}>SKIP</Button>
       <div className="w-full max-w-lg px-7 text-center">
         <div className="startup-logo mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-current/25 bg-current/5"><Zap size={34} fill="currentColor"/></div>
         <h1 id="startup-title" className="startup-title text-3xl font-semibold tracking-tight sm:text-4xl">PrediSwitch-EV <span className="text-cyan-300">AI</span></h1>
