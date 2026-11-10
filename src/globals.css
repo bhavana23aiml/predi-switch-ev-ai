@@ -3,37 +3,37 @@
 @tailwind components;
 @tailwind utilities;
 @layer base {
- :root { --background: 255 50% 97%; --foreground: 252 28% 22%; --card: 252 26% 13%; --card-foreground: 210 25% 94%; --popover: 252 26% 13%; --popover-foreground: 210 25% 94%; --primary: 255 92% 76%; --primary-foreground: 252 25% 7%; --secondary: 252 24% 17%; --secondary-foreground: 210 25% 94%; --muted: 217 25% 15%; --muted-foreground: 215 18% 63%; --accent: 252 24% 19%; --accent-foreground: 252 95% 85%; --destructive: 0 75% 60%; --destructive-foreground: 0 0% 100%; --border: 252 20% 24%; --input: 252 20% 24%; --ring: 255 92% 76%; --radius: .85rem; --electric:#a78bfa; }
+ :root { --background: 255 50% 97%; --foreground: 252 28% 22%; --card: 255 60% 99%; --card-foreground: 252 28% 22%; --popover: 255 60% 99%; --popover-foreground: 252 28% 22%; --primary: 262 60% 52%; --primary-foreground: 0 0% 100%; --secondary: 255 50% 94%; --secondary-foreground: 252 28% 22%; --muted: 255 35% 94%; --muted-foreground: 252 12% 43%; --accent: 255 60% 94%; --accent-foreground: 262 60% 40%; --destructive: 0 75% 60%; --destructive-foreground: 0 0% 100%; --border: 255 25% 85%; --input: 255 25% 85%; --ring: 255 92% 76%; --radius: .85rem; --electric:#a78bfa; }
  * { @apply border-border; }
- body { @apply bg-background text-foreground antialiased; font-family:'DM Sans',sans-serif; color-scheme:dark; }
+ body { @apply bg-background text-foreground antialiased; font-family:'DM Sans',sans-serif; color-scheme:light; }
  h1,h2,h3,strong {font-family:'Space Grotesk','DM Sans',sans-serif;}
  button,a,select { -webkit-tap-highlight-color: transparent; }
- ::selection {background:#a78bfa40;color:#f5f3ff;}
+ ::selection {background:#ddd0f4;color:#38234f;}
  :focus-visible {outline:2px solid var(--electric);outline-offset:4px;}
 }
 @layer components {
- .sidebar {@apply text-slate-100 border-r border-white/[.06] bg-[#12101c];}
- .brand-mark {@apply flex h-9 w-8 shrink-0 items-center justify-center rounded-lg border border-violet-300/40 bg-violet-400/10 text-violet-300; transform:skew(-8deg);}
- .nav-item {@apply flex items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-[11px] font-medium text-slate-400 transition-colors hover:bg-slate-800/50 hover:text-slate-200;}
- .nav-active {@apply border-violet-400/15 bg-violet-400/10 text-violet-300 hover:text-violet-300;box-shadow:inset 2px 0 0 #a78bfa;}
- .panel {@apply text-slate-100 rounded-2xl border border-[#383148]/70 bg-[#1b1829] p-5;box-shadow:0 3px 16px #0000000d;}
+ .sidebar {@apply text-slate-800 border-r border-violet-200/60 bg-[#f0ebfa];}
+ .brand-mark {@apply flex h-9 w-8 shrink-0 items-center justify-center rounded-lg border border-violet-300/40 bg-violet-400/10 text-violet-700; transform:skew(-8deg);}
+ .nav-item {@apply flex items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-[11px] font-medium text-slate-600 transition-colors hover:bg-violet-100/50 hover:text-slate-800;}
+ .nav-active {@apply border-violet-400/15 bg-violet-400/10 text-violet-700 hover:text-violet-700;box-shadow:inset 2px 0 0 #a78bfa;}
+ .panel {@apply text-slate-800 rounded-2xl border border-[#ded5ed]/70 bg-[#fdfbff] p-5;box-shadow:0 3px 16px #0000000d;}
  .kpi {@apply rounded-xl px-3.5 py-4;}
  .section-heading {@apply mb-3 flex flex-wrap items-center justify-between gap-2;}
- .section-heading h2 {@apply text-[13px] font-medium tracking-wide text-slate-200;}
- .section-heading>span {@apply text-[8px] tracking-[.13em] text-slate-500;}
- .micro-badge {@apply inline-flex items-center gap-1.5 rounded border border-slate-700/50 bg-slate-800/30 px-2 py-1 text-[8px] font-medium tracking-[.06em] text-slate-400;}
+ .section-heading h2 {@apply text-[13px] font-medium tracking-wide text-slate-800;}
+ .section-heading>span {@apply text-[8px] tracking-[.13em] text-slate-600;}
+ .micro-badge {@apply inline-flex items-center gap-1.5 rounded border border-violet-200/50 bg-violet-100/30 px-2 py-1 text-[8px] font-medium tracking-[.06em] text-slate-600;}
  .status-pill {@apply inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[9px] font-semibold tracking-[.08em];}
- .status-green {@apply border-emerald-400/20 bg-emerald-400/[.07] text-emerald-300;}
- .status-amber {@apply border-amber-400/20 bg-amber-400/[.07] text-amber-300;}
- .tone-lavender {--tone:196 181 253;}
- .tone-blue {--tone:129 169 255;}
- .tone-green {--tone:110 231 183;}
- .tone-amber {--tone:252 211 77;}
- .tone-purple {--tone:192 161 255;}
+ .status-green {@apply border-emerald-400/20 bg-emerald-400/[.07] text-emerald-700;}
+ .status-amber {@apply border-amber-400/20 bg-amber-400/[.07] text-amber-800;}
+ .tone-lavender {--tone:109 65 185;}
+ .tone-blue {--tone:73 82 175;}
+ .tone-green {--tone:4 120 87;}
+ .tone-amber {--tone:161 98 7;}
+ .tone-purple {--tone:126 70 175;}
  .accent-text {color:rgb(var(--tone));}
  .accent-badge {color:rgb(var(--tone));background:rgb(var(--tone) / .08);border:1px solid rgb(var(--tone) / .12);}
  .prediction-card {border-top-color:rgb(var(--tone) / .25);}
- .status-red {@apply border-red-400/30 bg-red-400/10 text-red-300;}
+ .status-red {@apply border-red-400/30 bg-red-400/10 text-red-700;}
  .status-pill {transition:color 300ms,background-color 300ms,border-color 300ms;}
  .instrument-number {font-variant-numeric:tabular-nums;letter-spacing:-.045em;text-shadow:0 0 18px #a78bfa20;}
  .instrument-kpi {border-color:#a78bfa30;box-shadow:inset 0 1px 0 #a78bfa10;}
@@ -52,9 +52,9 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
 
 /* Instrument startup and restrained HMI motion. */
-.startup-screen {position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#12101c;color:#c4b5fd;opacity:1;transition:opacity 300ms ease;}
+.startup-screen {position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#f0ebfa;color:#7650aa;opacity:1;transition:opacity 300ms ease;}
 .startup-leaving {opacity:0;}
-.startup-unavailable {color:#fca5a5;}
+.startup-unavailable {color:#b54150;}
 .startup-logo {animation:boot-logo 450ms ease-out both;filter:drop-shadow(0 0 12px #a78bfa22);}
 .startup-title {animation:soft-enter 450ms 150ms ease-out both;}
 .startup-energy-line {transform-origin:left;animation:energy-scan 650ms 250ms ease-in-out both;box-shadow:0 0 9px #a78bfa44;}
@@ -80,7 +80,7 @@
 .panel {transition:translate 200ms ease,box-shadow 200ms ease,border-color 200ms ease;}
 .nav-item {transition:background-color 220ms,color 220ms,box-shadow 220ms,border-color 220ms;}
 button {transition:box-shadow 200ms ease,background-color 200ms ease;}
-@media(hover:hover) { .panel:hover {translate:0 -1px;border-color:#554568;} button:not(:disabled):hover {box-shadow:0 0 12px #a78bfa18;} .vehicle-illustration:hover {filter:brightness(1.06);} }
+@media(hover:hover) { .panel:hover {translate:0 -1px;border-color:#b49ad3;} button:not(:disabled):hover {box-shadow:0 0 12px #a78bfa18;} .vehicle-illustration:hover {filter:brightness(1.06);} }
 @keyframes boot-logo {from {opacity:0;transform:scale(.96);} to {opacity:1;transform:scale(1);}}
 @keyframes energy-scan {from {transform:scaleX(0);opacity:0;} to {transform:scaleX(1);opacity:1;}}
 @keyframes soft-enter {from {opacity:0;transform:translateY(6px);} to {opacity:1;transform:translateY(0);}}
@@ -93,22 +93,10 @@ button {transition:box-shadow 200ms ease,background-color 200ms ease;}
 @keyframes chart-reveal {from {clip-path:inset(0 100% 0 0);} to {clip-path:inset(0 0 0 0);}}
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;} .panel:hover {translate:none;} .value-outgoing {display:none;} }
 
-/* Light lavender canvas with contrasting dark instrument panels. */
-header {background:#faf8ff;border-bottom-color:#ddd6ee!important;}
-main > footer {border-top-color:#ddd6ee!important;}
-main > div:not(.page-transition) .text-slate-400,
-main > div:not(.page-transition) .text-slate-500,
-header .text-slate-400,header .text-slate-200,
-main > footer {color:#655c78;}
-main > div:not(.page-transition) .text-violet-300,
-header .text-violet-300 {color:#6d42b5;}
-main > div:not(.page-transition) {border-bottom-color:#ddd6ee;}
-.page-transition .section-heading h2 {color:#40334f;}
-.page-transition .section-heading > span {color:#716681;}
-.page-transition .panel .section-heading h2 {color:#e2e8f0;}
-.page-transition .panel .section-heading > span {color:#94a3b8;}
-main > div:not(.page-transition) select {color:#f1f5f9;}
-main > div:not(.page-transition) button.text-slate-300 {color:#655c78;}
-main > div:not(.page-transition) button.text-slate-300:hover {color:#f1f5f9;}
-.offline-overlay {color:#f1f5f9;}
-.startup-screen {color:#c4b5fd;}
+
+/* Consistent light-lavender surfaces throughout the cockpit. */
+.panel {box-shadow:0 3px 18px #69419b08;}
+header {background:#faf7ff;}
+.offline-overlay {color:#352841;}
+.startup-logo {background:#ede5f8;border-color:#cbb6e4;}
+.startup-screen {background:#f5f0fc;}
