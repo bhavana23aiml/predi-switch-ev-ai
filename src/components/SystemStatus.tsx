@@ -16,7 +16,7 @@ export function useSystemStatus() {
 export default function SystemStatus() {
   const { mode, hardwareConnected } = useVehicle();
   const status = useSystemStatus();
-  const color = mode === 'demo' ? 'border-cyan-300/25 bg-cyan-300/5 text-cyan-300' : hardwareConnected ? 'status-green' : 'status-red';
+  const color = mode === 'demo' ? 'border-violet-300/25 bg-violet-300/5 text-violet-300' : hardwareConnected ? 'status-green' : 'status-red';
   return <div className="text-right">
     <span className={`status-pill ${color}`} data-testid="system-status"><span className={`h-1.5 w-1.5 rounded-full bg-current ${mode === 'live' ? 'telemetry-pulse' : ''}`} />{status.label}</span>
     <p className="mt-2 text-[10px] text-slate-500">{status.detail}</p>

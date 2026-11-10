@@ -8,7 +8,7 @@ export default function OperationalView({ children }: { children: ReactNode }) {
   return <div className="relative isolate">
     <div data-testid="operational-content" data-offline={offline} className={`operational-content ${offline ? 'operational-offline' : ''}`} inert={offline}>{children}</div>
     <div className={`offline-overlay ${offline ? 'offline-overlay-visible' : ''}`} aria-hidden={!offline}>
-      <section role={offline ? 'status' : undefined} aria-label="Hardware connection" className="mx-auto w-full max-w-md rounded-2xl border border-red-400/30 bg-[#111c29]/95 p-6 text-center shadow-2xl backdrop-blur-xl sm:p-8">
+      <section role={offline ? 'status' : undefined} aria-label="Hardware connection" className="mx-auto w-full max-w-md rounded-2xl border border-red-400/30 bg-[#1b1829]/95 p-6 text-center shadow-2xl backdrop-blur-xl sm:p-8">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-red-400/25 bg-red-400/10 text-red-300"><WifiOff size={23}/></div>
         <h2 className="flex items-center justify-center gap-2 text-lg font-semibold tracking-wider"><span className="h-2 w-2 rounded-full bg-red-400 shadow-[0_0_10px_#f8717160]"/>{mode === 'demo' ? 'SIMULATED HARDWARE OFFLINE' : 'HARDWARE OFFLINE'}</h2>
         <p className="mt-4 text-sm text-slate-200">{mode === 'demo' ? 'Hardware Offline demo scenario selected.' : 'ESP32 is not currently connected to Blynk.'}</p>

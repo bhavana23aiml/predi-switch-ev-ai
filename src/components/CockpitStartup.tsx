@@ -53,12 +53,12 @@ export default function CockpitStartup({ children }: { children: ReactNode }) {
       <Button ref={skipRef} autoFocus variant="ghost" className="absolute right-6 top-6 h-8 rounded-lg border border-white/10 px-4 text-[10px] tracking-widest text-slate-400 hover:bg-white/5 hover:text-white" onClick={() => setPhase('reveal')}>SKIP</Button>
       <div className="w-full max-w-lg px-7 text-center">
         <div className="startup-logo mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-current/25 bg-current/5"><Zap size={34} fill="currentColor"/></div>
-        <h1 id="startup-title" className="startup-title text-3xl font-semibold tracking-tight sm:text-4xl">PrediSwitch-EV <span className="text-cyan-300">AI</span></h1>
+        <h1 id="startup-title" className="startup-title text-3xl font-semibold tracking-tight sm:text-4xl">PrediSwitch-EV <span className="text-violet-300">AI</span></h1>
         <p className="startup-title mt-3 text-[10px] tracking-[.3em] text-slate-400">PREDICTIVE ENERGY INTELLIGENCE</p>
         <div className="startup-energy-line mx-auto my-7 h-px w-60 bg-current"/>
         <h2 className="startup-message text-xs font-medium tracking-[.17em]">{demo ? 'SIMULATION DRIVE MODE' : unavailable ? 'VEHICLE LINK UNAVAILABLE' : 'WELCOME TO INTELLIGENT DRIVE MODE'}</h2>
         <p className="startup-message mt-3 text-xs text-slate-400">{demo ? 'Predictive energy environment initialized' : unavailable ? 'Live energy intelligence paused' : 'Vehicle energy system ready'}</p>
-        {unavailable ? <p className="mt-7 text-xs text-red-200">ESP32 is not connected to Blynk · LAST KNOWN DATA MODE</p> : <ul className="mx-auto mt-6 w-fit space-y-2 text-left text-[11px] text-slate-300">{statuses.map((text, i) => <li key={text} className="startup-check flex items-center gap-2" style={{ animationDelay: `${650 + i * 220}ms` }}><Check size={12} className={demo ? 'text-cyan-300' : 'text-emerald-300'}/>{text}</li>)}</ul>}
+        {unavailable ? <p className="mt-7 text-xs text-red-200">ESP32 is not connected to Blynk · LAST KNOWN DATA MODE</p> : <ul className="mx-auto mt-6 w-fit space-y-2 text-left text-[11px] text-slate-300">{statuses.map((text, i) => <li key={text} className="startup-check flex items-center gap-2" style={{ animationDelay: `${650 + i * 220}ms` }}><Check size={12} className={demo ? 'text-violet-300' : 'text-emerald-300'}/>{text}</li>)}</ul>}
         {!unavailable && <p className="startup-ready mt-7 text-[10px] tracking-[.2em]">{demo ? 'DEMO SYSTEM READY' : 'VEHICLE ENERGY SYSTEM READY'}</p>}
         {!demo && !unavailable && <p className="startup-ready mt-2 text-[10px] text-slate-400">Predictive monitoring initialized</p>}
       </div>
