@@ -6,7 +6,7 @@ export function useSystemStatus() {
   return {
     demo,
     label: demo ? 'DEMO SYSTEM ACTIVE' : hardwareConnected ? 'SYSTEM ONLINE' : 'SYSTEM OFFLINE',
-    detail: demo ? telemetryAvailable === false ? 'Simulated offline scenario · no hardware connection' : 'Simulated telemetry · no hardware connection' : hardwareConnected ? 'ESP32 Connected' : 'ESP32 Disconnected',
+    detail: demo ? telemetryAvailable === false ? 'Simulated offline scenario' : 'Simulated telemetry' : hardwareConnected ? 'ESP32 Connected' : 'ESP32 Disconnected',
     blynk: demo ? 'Blynk Simulation' : hardwareConnected ? 'Blynk Connected' : 'Blynk Offline',
     environment: demo ? 'DEMO ENVIRONMENT · MOCK TELEMETRY' : 'LIVE ENVIRONMENT',
     telemetry: demo ? 'MOCK TELEMETRY' : hardwareConnected ? 'LIVE TELEMETRY' : 'LAST KNOWN DATA',
