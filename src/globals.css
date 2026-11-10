@@ -3,7 +3,7 @@
 @tailwind components;
 @tailwind utilities;
 @layer base {
- :root { --background: 252 25% 7%; --foreground: 210 25% 94%; --card: 252 26% 13%; --card-foreground: 210 25% 94%; --popover: 252 26% 13%; --popover-foreground: 210 25% 94%; --primary: 255 92% 76%; --primary-foreground: 252 25% 7%; --secondary: 252 24% 17%; --secondary-foreground: 210 25% 94%; --muted: 217 25% 15%; --muted-foreground: 215 18% 63%; --accent: 252 24% 19%; --accent-foreground: 252 95% 85%; --destructive: 0 75% 60%; --destructive-foreground: 0 0% 100%; --border: 252 20% 24%; --input: 252 20% 24%; --ring: 255 92% 76%; --radius: .85rem; --electric:#a78bfa; }
+ :root { --background: 255 50% 97%; --foreground: 252 28% 22%; --card: 252 26% 13%; --card-foreground: 210 25% 94%; --popover: 252 26% 13%; --popover-foreground: 210 25% 94%; --primary: 255 92% 76%; --primary-foreground: 252 25% 7%; --secondary: 252 24% 17%; --secondary-foreground: 210 25% 94%; --muted: 217 25% 15%; --muted-foreground: 215 18% 63%; --accent: 252 24% 19%; --accent-foreground: 252 95% 85%; --destructive: 0 75% 60%; --destructive-foreground: 0 0% 100%; --border: 252 20% 24%; --input: 252 20% 24%; --ring: 255 92% 76%; --radius: .85rem; --electric:#a78bfa; }
  * { @apply border-border; }
  body { @apply bg-background text-foreground antialiased; font-family:'DM Sans',sans-serif; color-scheme:dark; }
  h1,h2,h3,strong {font-family:'Space Grotesk','DM Sans',sans-serif;}
@@ -12,11 +12,11 @@
  :focus-visible {outline:2px solid var(--electric);outline-offset:4px;}
 }
 @layer components {
- .sidebar {@apply border-r border-white/[.06] bg-[#12101c];}
+ .sidebar {@apply text-slate-100 border-r border-white/[.06] bg-[#12101c];}
  .brand-mark {@apply flex h-9 w-8 shrink-0 items-center justify-center rounded-lg border border-violet-300/40 bg-violet-400/10 text-violet-300; transform:skew(-8deg);}
  .nav-item {@apply flex items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-[11px] font-medium text-slate-400 transition-colors hover:bg-slate-800/50 hover:text-slate-200;}
  .nav-active {@apply border-violet-400/15 bg-violet-400/10 text-violet-300 hover:text-violet-300;box-shadow:inset 2px 0 0 #a78bfa;}
- .panel {@apply rounded-2xl border border-[#383148]/70 bg-[#1b1829] p-5;box-shadow:0 3px 16px #0000000d;}
+ .panel {@apply text-slate-100 rounded-2xl border border-[#383148]/70 bg-[#1b1829] p-5;box-shadow:0 3px 16px #0000000d;}
  .kpi {@apply rounded-xl px-3.5 py-4;}
  .section-heading {@apply mb-3 flex flex-wrap items-center justify-between gap-2;}
  .section-heading h2 {@apply text-[13px] font-medium tracking-wide text-slate-200;}
@@ -92,3 +92,23 @@ button {transition:box-shadow 200ms ease,background-color 200ms ease;}
 @keyframes battery-breathe {0%,100% {opacity:.85;} 50% {opacity:1;}}
 @keyframes chart-reveal {from {clip-path:inset(0 100% 0 0);} to {clip-path:inset(0 0 0 0);}}
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;} .panel:hover {translate:none;} .value-outgoing {display:none;} }
+
+/* Light lavender canvas with contrasting dark instrument panels. */
+header {background:#faf8ff;border-bottom-color:#ddd6ee!important;}
+main > footer {border-top-color:#ddd6ee!important;}
+main > div:not(.page-transition) .text-slate-400,
+main > div:not(.page-transition) .text-slate-500,
+header .text-slate-400,header .text-slate-200,
+main > footer {color:#655c78;}
+main > div:not(.page-transition) .text-violet-300,
+header .text-violet-300 {color:#6d42b5;}
+main > div:not(.page-transition) {border-bottom-color:#ddd6ee;}
+.page-transition .section-heading h2 {color:#40334f;}
+.page-transition .section-heading > span {color:#716681;}
+.page-transition .panel .section-heading h2 {color:#e2e8f0;}
+.page-transition .panel .section-heading > span {color:#94a3b8;}
+main > div:not(.page-transition) select {color:#f1f5f9;}
+main > div:not(.page-transition) button.text-slate-300 {color:#655c78;}
+main > div:not(.page-transition) button.text-slate-300:hover {color:#f1f5f9;}
+.offline-overlay {color:#f1f5f9;}
+.startup-screen {color:#c4b5fd;}
